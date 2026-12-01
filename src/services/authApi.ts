@@ -57,7 +57,8 @@ export const authApi = {
 
   logout: async (): Promise<{ message?: string }> => {
     try {
-      await api.delete('/notifications/fcm-token');
+      const fcmToken = localStorage.getItem('oxbo_fcm_token');
+      await api.delete('/notifications/fcm-token', { data: fcmToken ? { fcmToken } : undefined });
       localStorage.removeItem('oxbo_fcm_token');
     } catch {
       // Ignore errors if token deletion fails during logout

@@ -1,11 +1,93 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, Bell, X, Send, CheckCheck, Smartphone, BellRing } from 'lucide-react';
+import { Loader2, Bell, X, Send, CheckCheck, Smartphone, BellRing, Share2, ShieldAlert } from 'lucide-react';
 import PageWrapper from '../../components/admin/PageWrapper';
 import { AdminPagination } from '../../components/admin/AdminPagination';
 import { adminNotificationApi } from '../../services/admin/adminNotification.Api';
 import toast from 'react-hot-toast';
 import { useAppSelector } from '../../app/hooks';
 import { selectIsStoreManager } from '../../features/auth/authSlice';
+import { useFcm } from '../../contexts/FcmContext';
+
+// ─── Enable Notifications On This Device ──────────────────────────────────────
+
+const DeviceNotificationCard = () => {
+  const { permission, requestPermission, isRegistering, isSupported, needsIosInstall } = useFcm();
+
+  if (needsIosInstall) {
+    return (
+      <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm mb-6">
+        <div className="p-3 bg-amber-600 text-white rounded-xl shadow-sm shrink-0">
+          <Share2 className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-gray-900">Add OXBO Admin to your Home Screen to enable notifications</h3>
+          <p className="text-xs text-gray-600 mt-0.5">
+            iPhone/iPad only supports push notifications for installed apps. Tap <strong>Share</strong> in
+            Safari, choose <strong>Add to Home Screen</strong>, then open the admin panel from your Home
+            Screen and enable notifications from there.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (permission === 'granted') {
+    return (
+      <div className="bg-green-50/80 border border-green-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm mb-6">
+        <div className="p-3 bg-green-600 text-white rounded-xl shadow-sm shrink-0">
+          <BellRing className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-gray-900">Notifications are enabled on this device</h3>
+          <p className="text-xs text-gray-600 mt-0.5">You'll receive push alerts here when they're sent.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (permission === 'denied') {
+    return (
+      <div className="bg-red-50/80 border border-red-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm mb-6">
+        <div className="p-3 bg-red-600 text-white rounded-xl shadow-sm shrink-0">
+          <ShieldAlert className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-gray-900">Notifications are blocked for this site</h3>
+          <p className="text-xs text-gray-600 mt-0.5">
+            Your browser blocked the permission request. To unblock it, click the lock/site-info icon in
+            the address bar → Site settings → Notifications → Allow, then reload this page.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isSupported) return null;
+
+  return (
+    <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm mb-6">
+      <div className="flex items-center gap-3.5">
+        <div className="p-3 bg-amber-600 text-white rounded-xl shadow-sm shrink-0">
+          <BellRing className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-gray-900">Enable notifications on this device</h3>
+          <p className="text-xs text-gray-600 mt-0.5">
+            Get push alerts here when new orders, alerts, or system notifications come in.
+          </p>
+        </div>
+      </div>
+      <button
+        onClick={requestPermission}
+        disabled={isRegistering}
+        className="w-full sm:w-auto px-4 py-2.5 bg-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 whitespace-nowrap shadow-sm disabled:opacity-50 cursor-pointer"
+      >
+        {isRegistering ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}
+        <span>Enable Notifications</span>
+      </button>
+    </div>
+  );
+};
 
 // ─── Test Push Notification Modal ─────────────────────────────────────────────
 
@@ -387,6 +469,8 @@ export const AdminNotifications = () => {
           </div>
         }
       >
+        <DeviceNotificationCard />
+
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-4 border-b border-gray-100 flex justify-end bg-gray-50/50">
             <div className="flex items-center gap-2">
