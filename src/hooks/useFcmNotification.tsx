@@ -29,6 +29,15 @@ export function useFcmNotification(onNewNotification?: (payload?: MessagePayload
     'serviceWorker' in navigator &&
     messaging !== null;
 
+  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+  // iOS only supports web push inside a Home-Screen-installed PWA (iOS 16.4+) — a plain
+  // Safari tab has no Notification API at all, so isSupported is false there too. This
+  // flag lets the UI tell the user how to get unblocked instead of just saying "unsupported".
+  const needsIosInstall = isIos && !isStandalone;
+
   const isSyncingRef = useRef(false);
 
   // Sync token to backend
@@ -224,8 +233,12 @@ export function useFcmNotification(onNewNotification?: (payload?: MessagePayload
       // 1. Play audio chime sound
       playNotificationSound();
 
-      // 2. Trigger a native OS desktop notification popup regardless of tab focus
+      // 2. Trigger a native OS notification only when the tab isn't visible —
+      // when it's focused, the in-app toast below already shows it, so firing
+      // both would double up the same notification.
       if (
+        typeof document !== 'undefined' &&
+        document.hidden &&
         typeof window !== 'undefined' &&
         'Notification' in window &&
         Notification.permission === 'granted'
@@ -294,6 +307,9 @@ export function useFcmNotification(onNewNotification?: (payload?: MessagePayload
     fcmToken,
     permission,
     isSupported,
+    isIos,
+    isStandalone,
+    needsIosInstall,
     isRegistering,
     notification,
     requestPermission,

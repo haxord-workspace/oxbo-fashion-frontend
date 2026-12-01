@@ -131,7 +131,8 @@ api.interceptors.request.use(async (config) => {
       config.data &&
       typeof config.data === 'object' &&
       !(config.data instanceof FormData) &&
-      !config.data.metaContext
+      !config.data.metaContext &&
+      !config.url?.startsWith('/auth/')
     ) {
       config.data.metaContext = { fbp, fbc, eventSourceUrl };
     }

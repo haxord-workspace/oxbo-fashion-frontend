@@ -12,9 +12,10 @@ import {
   ArrowRight,
   ExternalLink,
   BellRing,
+  Share2,
 } from 'lucide-react';
 import { userNotificationsApi } from '../../services/user/notifications.Api';
-import { useFcmNotification } from '../../hooks/useFcmNotification';
+import { useFcm } from '../../contexts/FcmContext';
 import toast from 'react-hot-toast';
 
 const isNotificationRead = (notif: any): boolean => {
@@ -34,7 +35,7 @@ const isNotificationRead = (notif: any): boolean => {
 
 export const UserNotifications = () => {
   const navigate = useNavigate();
-  const { permission, requestPermission, isRegistering } = useFcmNotification();
+  const { permission, requestPermission, isRegistering, isSupported, needsIosInstall } = useFcm();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -300,7 +301,23 @@ export const UserNotifications = () => {
           )}
         </div>
 
-        {permission !== 'granted' && (
+        {permission !== 'granted' && needsIosInstall && (
+          <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
+            <div className="p-3 bg-amber-600 text-white rounded-xl shadow-sm shrink-0">
+              <Share2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-gray-900">Add OXBO to your Home Screen to enable notifications</h3>
+              <p className="text-xs text-gray-600 mt-0.5">
+                iPhone/iPad only supports push notifications for installed apps. Tap <strong>Share</strong> in
+                Safari, choose <strong>Add to Home Screen</strong>, then open OXBO from your Home Screen and
+                enable notifications from there.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {permission !== 'granted' && !needsIosInstall && isSupported && (
           <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-3.5">
               <div className="p-3 bg-amber-600 text-white rounded-xl shadow-sm shrink-0">

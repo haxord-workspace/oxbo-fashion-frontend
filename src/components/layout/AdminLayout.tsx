@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout, selectCurrentUser, selectIsStoreManager, selectIsAuthenticated } from '../../features/auth/authSlice';
 import { authApi } from '../../services/authApi';
 import { userNotificationsApi } from '../../services/user/notifications.Api';
+import { useFcm } from '../../contexts/FcmContext';
 import toast from 'react-hot-toast';
 import {
   LayoutDashboard,
@@ -57,6 +58,16 @@ const AdminLayout: React.FC = () => {
   const isStoreManager = useAppSelector(selectIsStoreManager);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const [unreadCount, setUnreadCount] = useState(0);
+  const { permission, requestPermission } = useFcm();
+
+  // First tap on the bell asks for the browser's native notification permission
+  // right away, instead of making the admin find the "Enable Notifications"
+  // button on the notifications page.
+  const handleBellClick = () => {
+    if (permission === 'default') {
+      requestPermission();
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -178,6 +189,7 @@ const AdminLayout: React.FC = () => {
               {/* Notification Bell Icon */}
               <Link
                 to="/admin/notifications"
+                onClick={handleBellClick}
                 className="relative p-2 rounded-full text-gray-500 hover:text-primary hover:bg-gray-100 transition-colors"
                 title="Notifications"
               >

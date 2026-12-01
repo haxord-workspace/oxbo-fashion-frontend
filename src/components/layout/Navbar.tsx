@@ -6,6 +6,7 @@ import { selectCartCount } from '../../features/cart/cartSlice';
 import { selectIsAuthenticated } from '../../features/auth/authSlice';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { userNotificationsApi } from '../../services/user/notifications.Api';
+import { useFcm } from '../../contexts/FcmContext';
 import { X } from 'lucide-react';
 
 const Navbar: React.FC = () => {
@@ -17,6 +18,16 @@ const Navbar: React.FC = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const { permission, requestPermission } = useFcm();
+
+  // First tap on the bell asks for the browser's native notification permission
+  // right away, instead of making the user find the "Enable Notifications"
+  // button on the notifications page.
+  const handleBellClick = () => {
+    if (permission === 'default') {
+      requestPermission();
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -131,8 +142,9 @@ const Navbar: React.FC = () => {
           </Link>
 
           {isAuthenticated && (
-            <Link 
-              to="/notifications" 
+            <Link
+              to="/notifications"
+              onClick={handleBellClick}
               className="p-2 text-white hover:opacity-70 transition-opacity relative rounded-full"
               title="Notifications"
             >

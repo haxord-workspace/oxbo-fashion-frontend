@@ -75,15 +75,20 @@ export const userNotificationsApi = {
    * Register or update device FCM token
    */
   registerFcmToken: async (fcmToken: string) => {
-    const response = await api.post('/notifications/fcm-token', { fcmToken });
+    const platform: 'ios' | 'android' | 'web' = /iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'ios'
+      : /android/i.test(navigator.userAgent)
+      ? 'android'
+      : 'web';
+    const response = await api.post('/notifications/fcm-token', { fcmToken, platform });
     return response.data;
   },
 
   /**
-   * Remove device FCM token on logout
+   * Remove this device's FCM token on logout
    */
-  removeFcmToken: async () => {
-    const response = await api.delete('/notifications/fcm-token');
+  removeFcmToken: async (fcmToken?: string) => {
+    const response = await api.delete('/notifications/fcm-token', { data: fcmToken ? { fcmToken } : undefined });
     return response.data;
   }
 };
